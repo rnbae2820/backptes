@@ -1,0 +1,371 @@
+# ========================================
+# 🐾 PET CONNECT API - ENDPOINTS DE PRUEBA
+# ========================================
+#
+# INSTRUCCIONES:
+# 1. Instala la extensión "REST Client" en VS Code
+# 2. Haz clic en "Send Request" sobre cada endpoint
+# 3. Los resultados aparecerán en una nueva pestaña
+# 4. Copia el token del login y reemplaza "PEGA_TU_TOKEN_AQUI"
+#
+# FLUJO RECOMENDADO:
+# 1. Verificar API (#1)
+# 2. Registrar usuario (#2 o #3)
+# 3. Login (#4) → COPIAR TOKEN
+# 4. Reemplazar token en todos los endpoints
+# 5. Registrar mascota (#8 o #9) → COPIAR ID
+# 6. Crear publicación (#17)
+# 7. Probar búsquedas y demás funcionalidades
+#
+# ========================================
+
+### 1. ✅ Verificar que la API funciona
+GET http://localhost:3000/
+
+###
+
+# ========================================
+# 🔐 AUTENTICACIÓN
+# ========================================
+
+###
+
+### 2. 📝 Registrar usuario completo (con dirección)
+# Contraseña debe tener: 8+ caracteres, mayúscula, minúscula, número y carácter especial
+POST http://localhost:3000/api/auth/register
+Content-Type: application/json
+
+{
+    "email": "juan@petconnect.com",
+    "password": "123456",
+    "name": "Juan Pérez",
+    "phone": "612345678",
+    "address": {
+        "street": "Calle Principal 123",
+        "city": "Madrid",
+        "state": "Madrid",
+        "zipCode": "28001",
+        "coordinates": {
+            "lat": 40.4168,
+            "lng": -3.7038
+        }
+    }
+}
+
+###
+
+### 3. 📝 Registrar usuario simple (sin teléfono ni dirección)
+# Opción más rápida para pruebas
+POST http://localhost:3000/api/auth/register
+Content-Type: application/json
+
+{
+    "email": "maria@petconnect.com",
+    "password": "123456",
+    "name": "María García"
+}
+
+###
+
+### 4. 🔐 Login de usuario
+# ⚠️ IMPORTANTE: Copia el "token" de la respuesta y úsalo en los siguientes endpoints
+POST http://localhost:3000/api/auth/login
+Content-Type: application/json
+
+{
+    "email": "juan@petconnect.com",
+    "password": "123456"
+}
+
+###
+
+### 5. 👤 Obtener perfil (requiere token)
+# Reemplaza PEGA_TU_TOKEN_AQUI con el token del login
+GET http://localhost:3000/api/auth/profile
+Authorization: Bearer eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJ1c2VySWQiOiI2OGY4ZjYxN2YzMmU2NWFjNjUxNWVkNGMiLCJpYXQiOjE3NjExNDY0MzYsImV4cCI6MTc2MTc1MTIzNn0.ADyzdV3-X-jEowtQA7Iq3VLQzwQDUqEBnDY4xepw-IU
+
+###
+
+### 6. ✏️ Actualizar perfil (requiere token)
+PUT http://localhost:3000/api/auth/profile
+Content-Type: application/json
+Authorization: Bearer PEGA_TU_TOKEN_AQUI
+
+{
+    "name": "Juan Pérez Actualizado",
+    "phone": "687654321",
+    "address": {
+        "street": "Nueva Avenida 456",
+        "city": "Barcelona",
+        "state": "Cataluña",
+        "zipCode": "08001",
+        "coordinates": {
+            "lat": 41.3851,
+            "lng": 2.1734
+        }
+    }
+}
+
+###
+
+### 7. 🚪 Logout (revoca el token)
+POST http://localhost:3000/api/auth/logout
+
+###
+
+# ========================================
+# 🐕 GESTIÓN DE MASCOTAS
+# ========================================
+
+### 8. 🐕 Registrar mascota - Perro
+# ⚠️ IMPORTANTE: Copia el "_id" de la mascota para usarlo en las publicaciones
+POST http://localhost:3000/api/pets
+Content-Type: application/json
+Authorization: Bearer eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJ1c2VySWQiOiI2OGY4ZjYxN2YzMmU2NWFjNjUxNWVkNGMiLCJpYXQiOjE3NjExNDY0MzYsImV4cCI6MTc2MTc1MTIzNn0.ADyzdV3-X-jEowtQA7Iq3VLQzwQDUqEBnDY4xepw-IU
+
+{
+    "name": "Max",
+    "type": "perro",
+    "breed": "Golden Retriever",
+    "age": 3,
+    "color": "Dorado",
+    "size": "grande",
+    "gender": "macho",
+    "distinguishingMarks": ["Collar azul", "Cicatriz en la pata derecha"],
+    "photos": ["https://ejemplo.com/foto1.jpg", "https://ejemplo.com/foto2.jpg"]
+}
+
+###
+
+### 9. 🐱 Registrar mascota - Gato
+POST http://localhost:3000/api/pets
+Content-Type: application/json
+Authorization: Bearer eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJ1c2VySWQiOiI2OGY4ZjYxN2YzMmU2NWFjNjUxNWVkNGMiLCJpYXQiOjE3NjExNDY0MzYsImV4cCI6MTc2MTc1MTIzNn0.ADyzdV3-X-jEowtQA7Iq3VLQzwQDUqEBnDY4xepw-IU
+
+{
+    "name": "Luna",
+    "type": "gato",
+    "breed": "Siamés",
+    "age": 2,
+    "color": "Blanco y negro",
+    "size": "pequeño",
+    "gender": "hembra",
+    "distinguishingMarks": ["Mancha negra en la frente"],
+    "photos": ["https://ejemplo.com/gato1.jpg"]
+}
+
+###
+
+### 10. 📋 Obtener mis mascotas (requiere token)
+GET http://localhost:3000/api/pets
+Authorization: Bearer eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJ1c2VySWQiOiI2OGY4ZjYxN2YzMmU2NWFjNjUxNWVkNGMiLCJpYXQiOjE3NjExNDY0MzYsImV4cCI6MTc2MTc1MTIzNn0.ADyzdV3-X-jEowtQA7Iq3VLQzwQDUqEBnDY4xepw-IU
+
+###
+
+### 11. 🔍 Obtener mascota por ID (público - no requiere token)
+GET http://localhost:3000/api/pets/PEGA_ID_DE_MASCOTA_AQUI
+
+###
+
+### 12. ✏️ Actualizar mascota (requiere token y ser el dueño)
+# Puedes actualizar cualquier campo de la mascota
+PUT http://localhost:3000/api/pets/PEGA_ID_DE_MASCOTA_AQUI
+Content-Type: application/json
+Authorization: Bearer PEGA_TU_TOKEN_AQUI
+
+{
+    "name": "Max Actualizado",
+    "age": 4,
+    "status": "perdido",
+    "lastSeen": {
+        "address": "Parque del Retiro, Madrid",
+        "coordinates": {
+            "lat": 40.4152,
+            "lng": -3.6844
+        },
+        "date": "2025-10-22T10:00:00.000Z"
+    }
+}
+
+###
+
+### 13. 🔍 Buscar mascotas (público) - Todas
+GET http://localhost:3000/api/pets/search
+
+###
+
+### 14. 🚨 Buscar mascotas perdidas
+GET http://localhost:3000/api/pets/search?status=perdido
+
+###
+
+### 15. 🐕 Buscar perros grandes
+GET http://localhost:3000/api/pets/search?type=perro&size=grande
+
+###
+
+### 16. 📍 Buscar en Madrid
+GET http://localhost:3000/api/pets/search?city=Madrid
+
+###
+
+# ========================================
+# 📝 PUBLICACIONES
+# ========================================
+
+### 17. 🚨 Crear publicación - Mascota perdida (requiere token)
+# ⚠️ Reemplaza PEGA_ID_DE_MASCOTA_AQUI con el ID de tu mascota
+POST http://localhost:3000/api/posts
+Content-Type: application/json
+Authorization: Bearer eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJ1c2VySWQiOiI2OGY4ZjYxN2YzMmU2NWFjNjUxNWVkNGMiLCJpYXQiOjE3NjExNDY0MzYsImV4cCI6MTc2MTc1MTIzNn0.ADyzdV3-X-jEowtQA7Iq3VLQzwQDUqEBnDY4xepw-IU
+
+{
+    "petId": "PEGA_ID_DE_MASCOTA_AQUI",
+    "title": "¡URGENTE! Se perdió Max - Golden Retriever",
+    "description": "Mi perro Max se perdió ayer por la tarde en el Parque del Retiro. Es muy amigable, responde a su nombre y lleva collar azul. Por favor, si lo ven contacten conmigo inmediatamente.",
+    "type": "perdido",
+    "reward": 200,
+    "contactInfo": {
+        "phone": "612345678",
+        "email": "juan@petconnect.com",
+        "other": "También pueden contactar por WhatsApp"
+    },
+    "isUrgent": true,
+    "expiresAt": "2025-11-22T00:00:00.000Z"
+}
+
+###
+
+### 18. 🎉 Crear publicación - Mascota encontrada (requiere token)
+POST http://localhost:3000/api/posts
+Content-Type: application/json
+Authorization: Bearer PEGA_TU_TOKEN_AQUI
+
+{
+    "petId": "PEGA_ID_DE_MASCOTA_AQUI",
+    "title": "Encontré un gato siamés en Malasaña",
+    "description": "Encontré este gato esta mañana cerca de la Plaza del Dos de Mayo. Parece estar bien cuidado, seguramente tiene dueño.",
+    "type": "encontrado",
+    "contactInfo": {
+        "phone": "687654321",
+        "email": "maria@petconnect.com"
+    },
+    "isUrgent": false
+}
+
+###
+
+### 19. 🏠 Crear publicación - Adopción (requiere token)
+POST http://localhost:3000/api/posts
+Content-Type: application/json
+Authorization: Bearer PEGA_TU_TOKEN_AQUI
+
+{
+    "petId": "PEGA_ID_DE_MASCOTA_AQUI",
+    "title": "Luna busca familia - Gata siamés en adopción",
+    "description": "Luna es una gata muy cariñosa de 2 años. Está esterilizada y al día con todas sus vacunas. Busca una familia que la quiera y cuide.",
+    "type": "adopcion",
+    "contactInfo": {
+        "phone": "612345678",
+        "email": "juan@petconnect.com"
+    },
+    "isUrgent": false
+}
+
+###
+
+### 20. 📋 Obtener todas las publicaciones (público)
+GET http://localhost:3000/api/posts
+
+###
+
+### 21. 🚨 Obtener publicaciones de mascotas perdidas
+GET http://localhost:3000/api/posts?type=perdido
+
+###
+
+### 22. ⚠️ Obtener publicaciones urgentes
+GET http://localhost:3000/api/posts?isUrgent=true
+
+###
+
+### 23. 📄 Obtener publicaciones con paginación
+GET http://localhost:3000/api/posts?page=1&limit=5
+
+###
+
+### 24. 🔍 Obtener publicación por ID (público - incrementa vistas)
+GET http://localhost:3000/api/posts/PEGA_ID_DE_PUBLICACION_AQUI
+
+###
+
+### 25. 📝 Obtener mis publicaciones (requiere token)
+GET http://localhost:3000/api/posts/my-posts
+Authorization: Bearer PEGA_TU_TOKEN_AQUI
+
+###
+
+### 26. ✏️ Actualizar publicación (requiere token y ser el autor)
+PUT http://localhost:3000/api/posts/PEGA_ID_DE_PUBLICACION_AQUI
+Content-Type: application/json
+Authorization: Bearer PEGA_TU_TOKEN_AQUI
+
+{
+    "title": "¡ENCONTRADO! Max ya está en casa",
+    "description": "Gracias a todos por su ayuda. Max ya está de vuelta en casa sano y salvo.",
+    "reward": 0,
+    "isUrgent": false
+}
+
+###
+
+### 27. ✅ Marcar publicación como resuelta (requiere token y ser el autor)
+# Cambia el status a "resuelto" y actualiza el estado de la mascota
+PATCH http://localhost:3000/api/posts/PEGA_ID_DE_PUBLICACION_AQUI/resolve
+Authorization: Bearer PEGA_TU_TOKEN_AQUI
+
+###
+
+### 28. Eliminar publicación (requiere token)
+DELETE http://localhost:3000/api/posts/PEGA_ID_DE_PUBLICACION_AQUI
+Authorization: Bearer PEGA_TU_TOKEN_AQUI
+
+###
+
+### 29. Eliminar mascota (requiere token)
+DELETE http://localhost:3000/api/pets/PEGA_ID_DE_MASCOTA_AQUI
+Authorization: Bearer PEGA_TU_TOKEN_AQUI
+
+###
+
+# ========================================
+# 🔍 BÚSQUEDAS AVANZADAS
+# ========================================
+
+### 30. Buscar publicaciones por ciudad
+GET http://localhost:3000/api/posts?city=Madrid
+
+###
+
+### 31. Buscar mascotas por múltiples filtros
+GET http://localhost:3000/api/pets/search?type=perro&size=grande&gender=macho&page=1&limit=10
+
+###
+
+### 32. Ruta no existente (para probar error 404)
+GET http://localhost:3000/api/ruta-inexistente
+
+###
+
+# ========================================
+# 📋 INSTRUCCIONES DE USO:
+# ========================================
+# 1. Ejecuta primero el endpoint #1 para verificar que la API funciona
+# 2. Registra un usuario con el endpoint #2 o #3
+# 3. Haz login con el endpoint #4 y COPIA EL TOKEN
+# 4. Reemplaza "PEGA_TU_TOKEN_AQUI" con tu token real
+# 5. Registra una mascota con el endpoint #8 o #9 y COPIA EL ID
+# 6. Reemplaza "PEGA_ID_DE_MASCOTA_AQUI" con el ID real
+# 7. Crea publicaciones y prueba todas las funcionalidades
+# 
+# ¡Tu API PET CONNECT está lista para conectar mascotas con sus familias! 🐾

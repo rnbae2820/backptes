@@ -1,0 +1,368 @@
+# ========================================
+# 🔐 ADMIN PANEL - PET CONNECT API
+# ========================================
+#
+# ⚠️ IMPORTANTE: Todas estas rutas requieren rol de 'admin' o 'moderator'
+#
+# CÓMO OBTENER TOKEN DE ADMIN:
+# 1. Registra un usuario normal en endpoints/auth.http
+# 2. Conecta a MongoDB y ejecuta:
+#    db.users.updateOne(
+#      { email: "tu@email.com" },
+#      { $set: { role: "admin" } }
+#    )
+# 3. Haz login para obtener el token
+# 4. Reemplaza @token con tu token real
+#
+# PERMISOS:
+# MODERATOR puede:
+#   - Ver estadísticas y usuarios
+#   - Suspender/reactivar usuarios
+#   - Archivar/eliminar publicaciones y mascotas
+#
+# ADMIN puede hacer todo lo anterior más:
+#   - Cambiar roles de usuarios
+#   - Eliminar usuarios permanentemente
+#
+# ========================================
+
+### Variables (reemplaza con tus valores)
+@baseUrl = http://localhost:3000/api/admin
+@token = PEGA_TU_TOKEN_DE_ADMIN_AQUI
+@userId = PEGA_USER_ID_AQUI
+@postId = PEGA_POST_ID_AQUI
+@petId = PEGA_PET_ID_AQUI
+
+# ========================================
+# 📊 DASHBOARD Y ESTADÍSTICAS
+# ========================================
+
+### 1. 📊 Obtener estadísticas del dashboard
+# Retorna: usuarios totales, mascotas, publicaciones, gráficas de crecimiento
+GET {{baseUrl}}/dashboard/stats
+Authorization: Bearer {{token}}
+
+###
+
+### 2. 📝 Obtener logs de actividad
+# Muestra actividad reciente del sistema
+GET {{baseUrl}}/activity-logs?page=1&limit=50
+Authorization: Bearer {{token}}
+
+###
+
+# ========================================
+# 👥 GESTIÓN DE USUARIOS
+# ========================================
+
+### 3. 👥 Obtener todos los usuarios
+# Lista paginada de todos los usuarios del sistema
+GET {{baseUrl}}/users?page=1&limit=20
+Authorization: Bearer {{token}}
+
+###
+
+### 4. 🔍 Buscar usuarios por rol
+# Roles disponibles: user, admin, moderator
+GET {{baseUrl}}/users?role=user&page=1&limit=20
+Authorization: Bearer {{token}}
+
+###
+
+### 5. ✅ Buscar usuarios verificados
+# Filtrar por estado de verificación
+GET {{baseUrl}}/users?isVerified=true&page=1&limit=20
+Authorization: Bearer {{token}}
+
+###
+
+### 6. 🔎 Buscar usuarios por nombre o email
+# Búsqueda de texto en nombre y email
+GET {{baseUrl}}/users?search=juan&page=1&limit=20
+Authorization: Bearer {{token}}
+
+###
+
+### 7. 👤 Obtener usuario por ID con estadísticas
+# Muestra detalles del usuario + cantidad de mascotas y publicaciones
+GET {{baseUrl}}/users/{{userId}}
+Authorization: Bearer {{token}}
+
+###
+
+### 8. 👑 Cambiar rol de usuario (solo admin)
+# ⚠️ Solo ADMIN puede hacer esto
+# ⚠️ No puedes cambiar tu propio rol de admin
+PUT {{baseUrl}}/users/{{userId}}/role
+Authorization: Bearer {{token}}
+Content-Type: application/json
+
+{
+  "role": "moderator"
+}
+
+###
+
+### 9. 🚫 Suspender usuario
+# El usuario no podrá acceder hasta que sea reactivado
+# ⚠️ No puedes suspenderte a ti mismo
+PATCH {{baseUrl}}/users/{{userId}}/suspend
+Authorization: Bearer {{token}}
+Content-Type: application/json
+
+{
+  "reason": "Violación de términos de servicio: publicación de contenido inapropiado"
+}
+
+###
+
+### 10. ✅ Reactivar usuario suspendido
+# Restaura el acceso del usuario
+PATCH {{baseUrl}}/users/{{userId}}/unsuspend
+Authorization: Bearer {{token}}
+
+###
+
+### 11. 🗑️ Eliminar usuario permanentemente (solo admin)
+# ⚠️ Solo ADMIN puede hacer esto
+# ⚠️ Elimina el usuario y TODO su contenido (mascotas y publicaciones)
+# ⚠️ No puedes eliminarte a ti mismo
+# ⚠️ Esta acción NO se puede deshacer
+DELETE {{baseUrl}}/users/{{userId}}
+Authorization: Bearer {{token}}
+
+###
+
+# ========================================
+# 📝 GESTIÓN DE PUBLICACIONES
+# ========================================
+
+### 12. 📝 Obtener todas las publicaciones
+# Lista completa de publicaciones del sistema
+GET {{baseUrl}}/posts?page=1&limit=20
+Authorization: Bearer {{token}}
+
+###
+
+### 13. 🚨 Filtrar publicaciones por tipo
+# Tipos: perdido, encontrado, adopcion
+GET {{baseUrl}}/posts?type=perdido&page=1&limit=20
+Authorization: Bearer {{token}}
+
+###
+
+### 14. Filtrar publicaciones por estado
+GET {{baseUrl}}/posts?status=activo&page=1&limit=20
+Authorization: Bearer {{token}}
+
+###
+
+### 15. Buscar publicaciones
+GET {{baseUrl}}/posts?search=golden&page=1&limit=20
+Authorization: Bearer {{token}}
+
+###
+
+### 16. Archivar publicación
+PATCH {{baseUrl}}/posts/PEGA_POST_ID_AQUI/archive
+Authorization: Bearer {{token}}
+
+###
+
+### 17. Eliminar publicación
+DELETE {{baseUrl}}/posts/PEGA_POST_ID_AQUI
+Authorization: Bearer {{token}}
+
+###
+
+# ========================================
+# 🐕 GESTIÓN DE MASCOTAS
+# ========================================
+
+### 18. Obtener todas las mascotas
+GET {{baseUrl}}/pets?page=1&limit=20
+Authorization: Bearer {{token}}
+
+###
+
+### 19. Filtrar mascotas por tipo
+GET {{baseUrl}}/pets?type=perro&page=1&limit=20
+Authorization: Bearer {{token}}
+
+###
+
+### 20. Filtrar mascotas por estado
+GET {{baseUrl}}/pets?status=perdido&page=1&limit=20
+Authorization: Bearer {{token}}
+
+###
+
+### 21. Buscar mascotas por nombre
+GET {{baseUrl}}/pets?search=max&page=1&limit=20
+Authorization: Bearer {{token}}
+
+###
+
+### 22. Eliminar mascota
+DELETE {{baseUrl}}/pets/PEGA_PET_ID_AQUI
+Authorization: Bearer {{token}}
+
+###
+
+# ========================================
+# 📋 EJEMPLOS DE FLUJO COMPLETO
+# ========================================
+
+### FLUJO 1: Revisar usuario problemático
+# 1. Buscar usuario
+GET {{baseUrl}}/users?search=usuario@ejemplo.com
+Authorization: Bearer {{token}}
+
+###
+
+# 2. Ver detalles del usuario
+GET {{baseUrl}}/users/USER_ID_ENCONTRADO
+Authorization: Bearer {{token}}
+
+###
+
+# 3. Suspender usuario
+PATCH {{baseUrl}}/users/USER_ID_ENCONTRADO/suspend
+Authorization: Bearer {{token}}
+Content-Type: application/json
+
+{
+  "reason": "Múltiples reportes de spam y contenido inapropiado"
+}
+
+###
+
+### FLUJO 2: Moderar contenido
+# 1. Ver publicaciones recientes
+GET {{baseUrl}}/posts?page=1&limit=20
+Authorization: Bearer {{token}}
+
+###
+
+# 2. Archivar publicación inapropiada
+PATCH {{baseUrl}}/posts/POST_ID/archive
+Authorization: Bearer {{token}}
+
+###
+
+# 3. Si es grave, eliminar publicación
+DELETE {{baseUrl}}/posts/POST_ID
+Authorization: Bearer {{token}}
+
+###
+
+### FLUJO 3: Gestión de roles
+# 1. Buscar usuarios para promover a moderador
+GET {{baseUrl}}/users?role=user&isVerified=true
+Authorization: Bearer {{token}}
+
+###
+
+# 2. Promover usuario a moderador
+PUT {{baseUrl}}/users/USER_ID/role
+Authorization: Bearer {{token}}
+Content-Type: application/json
+
+{
+  "role": "moderator"
+}
+
+###
+
+# ========================================
+# 📊 RESPUESTAS ESPERADAS
+# ========================================
+
+### Ejemplo de respuesta de estadísticas:
+# {
+#   "success": true,
+#   "data": {
+#     "overview": {
+#       "totalUsers": 150,
+#       "totalPets": 320,
+#       "totalPosts": 280,
+#       "activePosts": 120,
+#       "lostPets": 45,
+#       "foundPets": 30,
+#       "adoptionPosts": 45
+#     },
+#     "charts": {
+#       "usersByMonth": [...],
+#       "postsByMonth": [...]
+#     },
+#     "recent": {
+#       "users": [...],
+#       "posts": [...]
+#     }
+#   }
+# }
+
+### Ejemplo de respuesta de lista de usuarios:
+# {
+#   "success": true,
+#   "data": {
+#     "users": [
+#       {
+#         "_id": "507f1f77bcf86cd799439011",
+#         "email": "usuario@ejemplo.com",
+#         "name": "Juan Pérez",
+#         "role": "user",
+#         "status": "active",
+#         "isVerified": true,
+#         "createdAt": "2025-10-22T10:00:00.000Z"
+#       }
+#     ],
+#     "pagination": {
+#       "current": 1,
+#       "pages": 8,
+#       "total": 150
+#     }
+#   }
+# }
+
+# ========================================
+# 🔒 PERMISOS
+# ========================================
+# 
+# MODERATOR puede:
+# - Ver estadísticas
+# - Ver usuarios, mascotas y publicaciones
+# - Suspender/reactivar usuarios
+# - Archivar/eliminar publicaciones
+# - Eliminar mascotas
+# 
+# ADMIN puede hacer todo lo anterior más:
+# - Cambiar roles de usuarios
+# - Eliminar usuarios permanentemente
+# 
+# ========================================
+# 📝 NOTAS IMPORTANTES
+# ========================================
+# 
+# 1. Para obtener un token de admin, primero debes:
+#    - Registrarte normalmente
+#    - Cambiar tu rol manualmente en la base de datos:
+#      db.users.updateOne(
+#        { email: "tu@email.com" },
+#        { $set: { role: "admin" } }
+#      )
+#    - Hacer login para obtener el token
+# 
+# 2. Todas las acciones de admin quedan registradas en los logs
+# 
+# 3. Un admin no puede:
+#    - Cambiar su propio rol
+#    - Suspenderse a sí mismo
+#    - Eliminarse a sí mismo
+# 
+# 4. Al eliminar un usuario, se eliminan también:
+#    - Todas sus mascotas
+#    - Todas sus publicaciones
+# 
+# 5. Al eliminar una mascota, se eliminan también:
+#    - Todas las publicaciones relacionadas
